@@ -18,14 +18,39 @@ async function body(req){let size=0,chunks=[];for await(const chunk of req){size
 const port=Number(process.env.PORT||3000);const lan=process.argv.includes('--lan');
 let addresses=[];if(lan){try{addresses=Object.values(networkInterfaces()).flat().filter(a=>a.family==='IPv4'&&!a.internal).map(a=>a.address);}catch{console.error('Could not identify network interfaces. Use localhost or check your network settings.');}}
 const validHosts=new Set(['localhost:'+port,'127.0.0.1:'+port,...(lan?addresses.map(a=>a+':'+port):[])]);
-const staticFiles={"/":"index.html","/app.js":"app.js","/core.js":"core.js","/style.css":"style.css"};
+const staticFiles = {
+    "/": "index.html",
+    "/app.js": "app.js",
+    "/core.js": "core.js",
+    "/style.css": "style.css",
+    "/eldum-icon.png": "eldum-icon.png"
+};
 let remoteBusy=false;
 const server=http.createServer(async(req,res)=>{
  res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("X-Frame-Options","DENY");res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  try{
  const host=req.headers.host;if(!validHosts.has(host))return json(res,403,{error:"Unrecognised local host."});
  const route=new URL(req.url,'http://'+host).pathname;
- if(req.method==='GET'&&Object.hasOwn(staticFiles,route)){const file=staticFiles[route];res.writeHead(200,{"Content-Type":file.endsWith('.js')?"text/javascript; charset=utf-8":file.endsWith('.css')?"text/css; charset=utf-8":"text/html; charset=utf-8","Cache-Control":"no-cache"});return res.end(readFileSync(join(root,'public',file)));}
+if (req.method === 'GET' && Object.hasOwn(staticFiles, route)) {
+    const file = staticFiles[route];
+
+    const contentType = file.endsWith('.js')
+        ? 'text/javascript; charset=utf-8'
+        : file.endsWith('.css')
+        ? 'text/css; charset=utf-8'
+        : file.endsWith('.png')
+        ? 'image/png'
+        : 'text/html; charset=utf-8';
+
+    const content = readFileSync(join(root, 'public', file));
+
+    res.writeHead(200, {
+        "Content-Type": contentType,
+        "Cache-Control": "no-cache"
+    });
+
+    return res.end(content);
+}
  if(!route.startsWith('/api/'))return json(res,404,{error:"Not found"});
  if(req.headers.origin&&req.headers.origin!==('http://'+host))return json(res,403,{error:"Cross-site requests are blocked."});
  if(req.method==='GET'&&route==='/api/state')return json(res,200,state());

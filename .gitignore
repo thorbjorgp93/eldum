@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Local database and personal data
+data/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build and test outputs
+dist/
+build/
+coverage/
+
+# Temporary files and backups
+tmp/
+temp/
+*.bak
+*.tmp
+*.zip
+
+# IDE settings
+.vscode/
+.idea/
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# macOS system files
+.DS_Store
